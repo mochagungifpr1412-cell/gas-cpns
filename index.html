@@ -4680,6 +4680,7 @@ function initMenu() {
   skbList.innerHTML = '';
 
   for (const [id, data] of Object.entries(BANK_SOAL)) {
+    if (data.jenis === 'BANK_TAMBAHAN') continue;
     const ready = data.soal.length > 0;
     const div = document.createElement('div');
     div.className = 'paket-item' + (ready ? '' : ' locked');
@@ -4937,7 +4938,59 @@ function kembaliKeMenu() {
   renderRiwayat();
   window.scrollTo(0, 0);
 }
+// === GENERATOR SIMULASI ACAK OTOMATIS (SKD) ===
+function buatSimulasiAcakSKD() {
+  const poolTWK = [], poolTIU = [], poolTKP = [];
 
+  // 1. Kumpulkan semua soal dari seluruh paket SKD yang ada (termasuk file .js baru)
+  Object.keys(BANK_SOAL).forEach(key => {
+    if (key === 'skd_acak') return; // lewati dirinya sendiri
+    const paket = BANK_SOAL[key];
+    if (paket && (paket.jenis === 'SKD' || paket.jenis === 'BANK_TAMBAHAN') && Array.isArray(paket.soal)) {
+      paket.soal.forEach(s => {
+        if (s.kategori === 'TWK') poolTWK.push(s);
+        else if (s.kategori === 'TIU') poolTIU.push(s);
+        else if (s.kategori === 'TKP') poolTKP.push(s);
+      });
+    }
+  });
+
+  // 2. Fungsi acak Fisher-Yates (lebih merata)
+  const acak = arr => {
+    const salinan = [...arr];
+    for (let i = salinan.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [salinan[i], salinan[j]] = [salinan[j], salinan[i]];
+    }
+    return salinan;
+  };
+
+  // 3. Tarik 30 TWK, 35 TIU, 45 TKP secara acak
+  const hasilSoal = [
+    ...acak(poolTWK).slice(0, 30),
+    ...acak(poolTIU).slice(0, 35),
+    ...acak(poolTKP).slice(0, 45)
+  ];
+
+  // 4. Daftarkan sebagai paket baru di menu utama
+  BANK_SOAL['skd_acak'] = {
+    jenis: "SKD",
+    judul: "Simulasi Acak SKD (110 Soal)",
+    deskripsi: `Ditarik acak dari total ${poolTWK.length + poolTIU.length + poolTKP.length} bank soal SKD.`,
+    durasiMenit: 100,
+    passingGrade: { TWK: 65, TIU: 80, TKP: 166 },
+    soal: hasilSoal
+  };
+}
+
+</script>
+
+<script src="./twk_tambahan.js"></script>
+<script src="./tiu_tambahan.js"></script>
+<script src="./tkp_tambahan.js"></script>
+
+<script>
+buatSimulasiAcakSKD();
 initMenu();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js');

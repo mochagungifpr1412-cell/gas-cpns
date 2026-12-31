@@ -1,8 +1,11 @@
-const CACHE_NAME = 'gascpns-auto-v1';
+const CACHE_NAME = 'gascpns-auto-v4';
 const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json'
+ './',
+ './index.html',
+ './manifest.json',
+ './twk_tambahan.js',
+ './tiu_tambahan.js',
+ './tkp_tambahan.js'
 ];
 
 self.addEventListener('install', event => {
